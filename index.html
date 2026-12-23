@@ -1676,73 +1676,371 @@
     }
 
     // =========================================================================
-    // 7. PRESUPUESTOS
+    // 7. PRESUPUESTOS (CRUD + ÍTEMS + CÁLCULO AUTOMÁTICO + DESCARGA PDF/PRINT)
     // =========================================================================
+    let tempPresItems = [];
+
+    function calcPresupuestoTotals(items, includeIVA = true) {
+      const neto = (items || []).reduce((sum, it) => sum + ((Number(it.cantidad) || 0) * (Number(it.valorUnit) || 0)), 0);
+      const iva = includeIVA ? Math.round(neto * 0.19) : 0;
+      return { neto, iva, total: neto + iva };
+    }
+
     function renderPresupuestos(el) {
       el.innerHTML = `
         <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 class="text-2xl font-extrabold text-slate-900">Presupuestos</h2>
-            <p class="text-sm text-slate-500">Correlativo automático (${nextPresupuestoId()}...) e integración de origen LAUDUS / WORD.</p>
+            <p class="text-sm text-slate-500">Correlativo automático (${nextPresupuestoId()}...), cálculo por ítem y descarga para enviar.</p>
           </div>
-          <button onclick="openPresupuestoModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Nuevo Presupuesto</button>
+          <button onclick="openPresupuestoModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Nuevo Presupuesto
+          </button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
-              <tr><th class="px-4 py-3">N° Presupuesto</th><th class="px-4 py-3">Cliente</th><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Origen</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3">Notas</th></tr>
+              <tr>
+                <th class="px-4 py-3">N° Presupuesto</th>
+                <th class="px-4 py-3">Cliente</th>
+                <th class="px-4 py-3">Vehículo</th>
+                <th class="px-4 py-3">Fecha</th>
+                <th class="px-4 py-3">Total Final</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3 text-right">Acciones</th>
+              </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              ${db.presupuestos.map(p => `
-                <tr class="hover:bg-slate-50">
-                  <td class="px-4 py-3 font-extrabold text-slate-900">${p.id}</td>
-                  <td class="px-4 py-3 font-medium">${getClienteName(p.clienteId)}</td>
-                  <td class="px-4 py-3 text-xs">${formatDateCL(p.fecha)}</td>
-                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">${p.origen}</span></td>
-                  <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${p.estado === 'Aprobado' ? 'bg-emerald-100 text-emerald-800' : p.estado === 'Rechazado' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-800'}">${p.estado}</span></td>
-                  <td class="px-4 py-3 text-slate-600 text-xs">${p.notas}</td>
-                </tr>
-              `).join('')}
+              ${db.presupuestos.length === 0 ? `<tr><td colspan="7" class="p-6 text-center text-slate-400">No hay presupuestos registrados.</td></tr>` : db.presupuestos.map(p => {
+                const { total } = calcPresupuestoTotals(p.items || [], p.includeIVA !== false);
+                return `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-extrabold text-slate-900">${p.id}</td>
+                    <td class="px-4 py-3 font-medium">${getClienteName(p.clienteId)}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${p.patente || '-'}</td>
+                    <td class="px-4 py-3 text-xs">${formatDateCL(p.fecha)}</td>
+                    <td class="px-4 py-3 font-extrabold text-slate-900">${formatCLP(total)}</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${p.estado === 'Aprobado' ? 'bg-emerald-100 text-emerald-800' : p.estado === 'Rechazado' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-800'}">${p.estado}</span></td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                      <button onclick="downloadPresupuesto('${p.id}')" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg" title="Descargar / Imprimir PDF"><i class="fa-solid fa-download"></i></button>
+                      <button onclick="openPresupuestoModal('${p.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg" title="Editar"><i class="fa-solid fa-pen-to-square"></i></button>
+                      <button onclick="deletePresupuesto('${p.id}')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
             </tbody>
           </table>
         </div>
       `;
     }
 
-    function openPresupuestoModal() {
-      const id = nextPresupuestoId();
-      openModal(`Nuevo Presupuesto (${id})`, `
-        <form onsubmit="savePresupuesto(event, '${id}')" class="space-y-3">
-          <select name="clienteId" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
-            ${db.clientes.map(c => `<option value="${c.id}">${c.nombreCorto}</option>`).join('')}
-          </select>
-          <div class="grid grid-cols-3 gap-3">
-            <input type="date" name="fecha" value="${todayISO()}" required class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
-            <select name="estado" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
-              <option>Pendiente</option><option>Aprobado</option><option>Rechazado</option>
-            </select>
-            <select name="origen" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
-              <option>LAUDUS</option><option>WORD</option>
-            </select>
+    function openPresupuestoModal(presId = null) {
+      const existing = presId ? db.presupuestos.find(p => p.id === presId) : null;
+      const isEdit = Boolean(existing);
+      const p = existing || {
+        id: nextPresupuestoId(),
+        clienteId: db.clientes[0]?.id || '',
+        patente: db.vehiculos[0]?.patente || '',
+        fecha: todayISO(),
+        estado: 'Pendiente',
+        origen: 'LAUDUS',
+        includeIVA: true,
+        notas: '',
+        items: [{ cantidad: 1, descripcion: '', valorUnit: 0 }]
+      };
+
+      tempPresItems = (p.items && p.items.length > 0)
+        ? p.items.map(it => ({ cantidad: Number(it.cantidad) || 1, descripcion: it.descripcion || '', valorUnit: Number(it.valorUnit) || 0 }))
+        : [{ cantidad: 1, descripcion: '', valorUnit: 0 }];
+
+      openModal(isEdit ? `Editar Presupuesto (${p.id})` : `Nuevo Presupuesto (${p.id})`, `
+        <form onsubmit="savePresupuesto(event, ${isEdit}, '${p.id}')" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cliente</label>
+              <select name="clienteId" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                ${db.clientes.map(c => `<option value="${c.id}" ${c.id === p.clienteId ? 'selected' : ''}>${c.nombreCorto} (${c.rut})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Vehículo (Patente)</label>
+              <select name="patente" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono">
+                <option value="">Sin vehículo asignado</option>
+                ${db.vehiculos.map(v => `<option value="${v.patente}" ${v.patente === p.patente ? 'selected' : ''}>${v.patente} - ${v.marca} ${v.modelo}</option>`).join('')}
+              </select>
+            </div>
           </div>
-          <textarea name="notas" rows="3" placeholder="Notas y alcance del presupuesto..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm"></textarea>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
-            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-900">Guardar</button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+              <input type="date" name="fecha" value="${p.fecha}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
+              <select name="estado" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                ${['Pendiente', 'Aprobado', 'Rechazado'].map(st => `<option ${p.estado === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Origen</label>
+              <select name="origen" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                ${['LAUDUS', 'WORD', 'INTERNO'].map(o => `<option ${p.origen === o ? 'selected' : ''}>${o}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Tabla dinámica de ítems -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 px-3 py-2 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Detalle de Ítems</span>
+              <button type="button" onclick="addPresItem()" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg">
+                <i class="fa-solid fa-plus mr-1"></i> Agregar Ítem
+              </button>
+            </div>
+            <div class="p-3 space-y-2" id="pres-items-container"></div>
+          </div>
+
+          <!-- Resumen de totales -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input id="pres-include-iva" type="checkbox" name="includeIVA" ${p.includeIVA !== false ? 'checked' : ''} onchange="updatePresTotalsUI()" class="accent-amber-500 w-4 h-4" />
+              Incluir IVA (19%)
+            </label>
+            <div class="flex justify-between text-xs text-slate-600">
+              <span>Subtotal Neto</span>
+              <span id="pres-neto" class="font-bold">$ 0</span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-600">
+              <span>IVA (19%)</span>
+              <span id="pres-iva" class="font-bold">$ 0</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+              <span>Total Final</span>
+              <span id="pres-total" class="text-amber-600">$ 0</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Notas / Condiciones</label>
+            <textarea name="notas" rows="2" placeholder="Observaciones, validez del presupuesto, forma de pago..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">${p.notas || ''}</textarea>
+          </div>
+
+          <div class="flex flex-wrap justify-between gap-2 pt-2">
+            ${isEdit ? `<button type="button" onclick="downloadPresupuesto('${p.id}')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-solid fa-download mr-1"></i> Descargar / PDF</button>` : `<div></div>`}
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100 hover:bg-slate-200">Cancelar</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-900">Guardar Presupuesto</button>
+            </div>
           </div>
         </form>
-      `);
+      `, 'max-w-3xl');
+
+      renderPresItemsUI();
     }
 
-    function savePresupuesto(e, id) {
+    function renderPresItemsUI() {
+      const container = document.getElementById('pres-items-container');
+      if (!container) return;
+      container.innerHTML = tempPresItems.map((it, idx) => {
+        const sub = (Number(it.cantidad) || 0) * (Number(it.valorUnit) || 0);
+        return `
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <div class="col-span-2">
+              <input type="number" min="0" step="1" value="${it.cantidad}" oninput="updatePresItem(${idx}, 'cantidad', this.value)" placeholder="Cant." class="w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs text-center font-bold" />
+            </div>
+            <div class="col-span-5">
+              <input type="text" value="${(it.descripcion || '').replace(/"/g, '&quot;')}" oninput="updatePresItem(${idx}, 'descripcion', this.value)" placeholder="Descripción del repuesto o servicio..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs" />
+            </div>
+            <div class="col-span-2">
+              <input type="number" min="0" step="1" value="${it.valorUnit}" oninput="updatePresItem(${idx}, 'valorUnit', this.value)" placeholder="Valor c/u" class="w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs text-right" />
+            </div>
+            <div class="col-span-2 text-right text-xs font-bold text-slate-800" id="pres-sub-${idx}">
+              ${formatCLP(sub)}
+            </div>
+            <div class="col-span-1 text-right">
+              <button type="button" onclick="removePresItem(${idx})" class="p-1 text-slate-400 hover:text-red-600" title="Quitar fila"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updatePresTotalsUI();
+    }
+
+    function addPresItem() {
+      tempPresItems.push({ cantidad: 1, descripcion: '', valorUnit: 0 });
+      renderPresItemsUI();
+    }
+
+    function removePresItem(idx) {
+      if (tempPresItems.length <= 1) {
+        tempPresItems = [{ cantidad: 1, descripcion: '', valorUnit: 0 }];
+      } else {
+        tempPresItems.splice(idx, 1);
+      }
+      renderPresItemsUI();
+    }
+
+    function updatePresItem(idx, field, value) {
+      if (!tempPresItems[idx]) return;
+      tempPresItems[idx][field] = (field === 'descripcion') ? value : (Number(value) || 0);
+      const subEl = document.getElementById(`pres-sub-${idx}`);
+      if (subEl) {
+        const sub = (Number(tempPresItems[idx].cantidad) || 0) * (Number(tempPresItems[idx].valorUnit) || 0);
+        subEl.textContent = formatCLP(sub);
+      }
+      updatePresTotalsUI();
+    }
+
+    function updatePresTotalsUI() {
+      const includeIVA = document.getElementById('pres-include-iva')?.checked !== false;
+      const { neto, iva, total } = calcPresupuestoTotals(tempPresItems, includeIVA);
+      const netoEl = document.getElementById('pres-neto');
+      const ivaEl = document.getElementById('pres-iva');
+      const totalEl = document.getElementById('pres-total');
+      if (netoEl) netoEl.textContent = formatCLP(neto);
+      if (ivaEl) ivaEl.textContent = formatCLP(iva);
+      if (totalEl) totalEl.textContent = formatCLP(total);
+    }
+
+    function savePresupuesto(e, isEdit, id) {
       e.preventDefault();
       const fd = new FormData(e.target);
-      db.presupuestos.unshift({ id, ...Object.fromEntries(fd.entries()) });
+      const cleanItems = tempPresItems
+        .filter(it => (it.descripcion || '').trim() !== '' || Number(it.valorUnit) > 0)
+        .map(it => ({ cantidad: Number(it.cantidad) || 1, descripcion: (it.descripcion || '').trim(), valorUnit: Number(it.valorUnit) || 0 }));
+
+      const data = {
+        id,
+        clienteId: fd.get('clienteId'),
+        patente: fd.get('patente') || '',
+        fecha: fd.get('fecha'),
+        estado: fd.get('estado'),
+        origen: fd.get('origen'),
+        includeIVA: fd.get('includeIVA') === 'on',
+        notas: fd.get('notas') || '',
+        items: cleanItems
+      };
+
+      if (isEdit) {
+        const idx = db.presupuestos.findIndex(p => p.id === id);
+        if (idx >= 0) db.presupuestos[idx] = data;
+      } else {
+        db.presupuestos.unshift(data);
+      }
       saveData();
       closeModal();
-      showToast(`Presupuesto ${id} creado.`);
+      showToast(isEdit ? `Presupuesto ${id} actualizado.` : `Presupuesto ${id} creado.`);
       renderCurrentView();
+    }
+
+    function deletePresupuesto(id) {
+      db.presupuestos = db.presupuestos.filter(p => p.id !== id);
+      saveData();
+      showToast(`Presupuesto ${id} eliminado.`, 'info');
+      renderCurrentView();
+    }
+
+    function downloadPresupuesto(id) {
+      const p = db.presupuestos.find(x => x.id === id);
+      if (!p) return;
+      const cliente = db.clientes.find(c => c.id === p.clienteId) || {};
+      const vehiculo = db.vehiculos.find(v => v.patente === p.patente) || {};
+      const cfg = db.config || { nombreTaller: 'Sistema de Taller', subtitulo: '' };
+      const { neto, iva, total } = calcPresupuestoTotals(p.items || [], p.includeIVA !== false);
+
+      const rowsHtml = (p.items || []).map(it => {
+        const sub = (Number(it.cantidad) || 0) * (Number(it.valorUnit) || 0);
+        return `
+          <tr>
+            <td style="text-align:center; padding:8px; border-bottom:1px solid #e2e8f0;">${it.cantidad}</td>
+            <td style="padding:8px; border-bottom:1px solid #e2e8f0;">${it.descripcion || '-'}</td>
+            <td style="text-align:right; padding:8px; border-bottom:1px solid #e2e8f0;">${formatCLP(it.valorUnit)}</td>
+            <td style="text-align:right; padding:8px; border-bottom:1px solid #e2e8f0; font-weight:bold;">${formatCLP(sub)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const win = window.open('', '_blank');
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es-CL">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Presupuesto ${p.id}</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; margin: 32px; font-size: 13px; }
+            .header { display: flex; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px; }
+            .grid { display: flex; gap: 20px; margin-bottom: 20px; }
+            .box { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+            th { background: #0f172a; color: #fff; padding: 8px; text-align: left; font-size: 12px; }
+            .totals { width: 260px; margin-left: auto; margin-top: 16px; }
+            .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+            .grand { font-size: 16px; font-weight: bold; border-top: 2px solid #0f172a; padding-top: 8px !important; margin-top: 4px; }
+            @media print { button { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <h1 style="margin:0; font-size:20px;">${cfg.nombreTaller || 'Taller'}</h1>
+              <p style="margin:4px 0 0; color:#475569;">${cfg.subtitulo || ''}</p>
+              ${cfg.rut ? `<p style="margin:2px 0 0; font-size:12px;">RUT: ${cfg.rut} ${cfg.telefono ? '• ' + cfg.telefono : ''}</p>` : ''}
+            </div>
+            <div style="text-align:right;">
+              <h2 style="margin:0; color:#d97706;">PRESUPUESTO ${p.id}</h2>
+              <p style="margin:4px 0 0;">Fecha: ${formatDateCL(p.fecha)}</p>
+              <p style="margin:2px 0 0;">Estado: <strong>${p.estado}</strong></p>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="box">
+              <strong>Datos del Cliente</strong><br />
+              ${cliente.razonSocial || cliente.nombreCorto || 'Sin cliente'}<br />
+              RUT: ${cliente.rut || '-'}<br />
+              Contacto: ${cliente.contacto || '-'} ${cliente.telefono ? '• ' + cliente.telefono : ''}
+            </div>
+            <div class="box">
+              <strong>Datos del Vehículo</strong><br />
+              Patente: <strong>${p.patente || '-'}</strong><br />
+              ${vehiculo.marca ? `${vehiculo.marca} ${vehiculo.modelo} (${vehiculo.tipo || ''})` : 'No especificado'}<br />
+              Año: ${vehiculo.anio || '-'}
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:center; width:70px;">Cant.</th>
+                <th>Descripción</th>
+                <th style="text-align:right; width:120px;">Valor Unit.</th>
+                <th style="text-align:right; width:120px;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || '<tr><td colspan="4" style="padding:12px; text-align:center; color:#64748b;">Sin ítems registrados</td></tr>'}
+            </tbody>
+          </table>
+
+          <div class="totals">
+            <div><span>Subtotal Neto:</span><span>${formatCLP(neto)}</span></div>
+            ${p.includeIVA !== false ? `<div><span>IVA (19%):</span><span>${formatCLP(iva)}</span></div>` : ''}
+            <div class="grand"><span>TOTAL:</span><span>${formatCLP(total)}</span></div>
+          </div>
+
+          ${p.notas ? `<div style="margin-top:24px; padding:12px; background:#f8fafc; border-left:4px solid #f59e0b;"><strong>Notas:</strong><br/>${p.notas}</div>` : ''}
+
+          <div style="margin-top:24px; text-align:center;">
+            <button onclick="window.print()" style="padding:10px 20px; background:#0f172a; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Imprimir / Guardar como PDF</button>
+          </div>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
     // =========================================================================
