@@ -1,7 +1,7 @@
 const CACHE_NAME = 'control-flotas-v1';
 const ASSETS = [
   './',
-  './INDEX.html',
+  './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
