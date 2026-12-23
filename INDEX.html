@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Taller - Administración Automotriz y Maquinaria</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slateDark: '#0f172a',
+            brandAmber: '#f59e0b',
+            brandOrange: '#ea580c',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for industrial clean look */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    .signature-canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .sidebar-transition {
+      transition: transform 0.25s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/60 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="sidebar-transition fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900 text-slate-100 flex flex-col shadow-xl -translate-x-full lg:translate-x-0 shrink-0">
+    <!-- Brand -->
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-white font-extrabold text-lg">
+          <i class="fa-solid fa-truck-monster"></i>
+        </div>
+        <div>
+          <h1 id="brand-name-display" class="font-bold text-base leading-tight tracking-tight text-white">Sistema de Taller</h1>
+          <p id="brand-sub-display" class="text-[11px] text-amber-400 font-medium">Administración General</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1.5 rounded-lg">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <button data-view="dashboard" onclick="navigate('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+        <span>Inicio (Dashboard)</span>
+      </button>
+      <button data-view="ots" onclick="navigate('ots')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-wrench w-5 text-center"></i>
+        <span>Órdenes de Trabajo</span>
+      </button>
+      <button data-view="entregas" onclick="navigate('entregas')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-file-signature w-5 text-center"></i>
+        <span>Actas de Entrega</span>
+      </button>
+      <button data-view="checklist" onclick="navigate('checklist')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-clipboard-check w-5 text-center"></i>
+        <span>Checklist Inspección</span>
+      </button>
+      <button data-view="clientes" onclick="navigate('clientes')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-users-gear w-5 text-center"></i>
+        <span>Clientes y Flota</span>
+      </button>
+      <button data-view="bodega" onclick="navigate('bodega')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
+        <span>Bodega e Inventario</span>
+      </button>
+      <button data-view="presupuestos" onclick="navigate('presupuestos')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+        <span>Presupuestos</span>
+      </button>
+      <button data-view="compras" onclick="navigate('compras')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-cart-flatbed w-5 text-center"></i>
+        <span>Registro de Compras</span>
+      </button>
+      <button data-view="garantias" onclick="navigate('garantias')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-shield-halved w-5 text-center"></i>
+        <span>Garantías</span>
+      </button>
+      <button data-view="configuracion" onclick="navigate('configuracion')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-left">
+        <i class="fa-solid fa-gear w-5 text-center"></i>
+        <span>Configuración</span>
+      </button>
+    </nav>
+
+    <!-- Footer / Reset Demo Data -->
+    <div class="p-4 border-t border-slate-800 space-y-2">
+      <div class="bg-slate-800/70 rounded-xl p-3 text-xs text-slate-300">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-semibold text-white">Estado Local</span>
+          <span class="inline-flex items-center gap-1 text-emerald-400 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Guardado
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400">Persistencia activa en navegador (es-CL / CLP).</p>
+      </div>
+      <button onclick="confirmResetData()" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+        <i class="fa-solid fa-rotate-left"></i> Restaurar datos de ejemplo
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 lg:px-6 py-3 flex items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-3 flex-1 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <!-- Global Search -->
+        <div class="relative flex-1 max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="global-search" type="text" placeholder="Buscar OT, patente, cliente, repuesto..."
+            class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
+            oninput="handleGlobalSearch(this.value)" />
+        </div>
+      </div>
+
+      <!-- Right Controls: Role Selector & Date -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden md:flex items-center gap-2 text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl font-medium">
+          <i class="fa-regular fa-calendar text-amber-600"></i>
+          <span id="header-date"></span>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+          <div class="w-7 h-7 rounded-lg bg-slate-800 text-amber-400 flex items-center justify-center text-xs font-bold">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <div class="flex flex-col">
+            <label for="role-selector" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Rol Activo</label>
+            <select id="role-selector" onchange="changeRole(this.value)" class="text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer pr-1">
+              <option value="Admin">Admin</option>
+              <option value="Administrativo">Administrativo</option>
+              <option value="Mecánico">Mecánico</option>
+              <option value="Soldador">Soldador</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="app-content" class="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
+      <!-- Rendered dynamically by JS -->
+    </main>
+  </div>
+
+  <!-- Global Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fadeIn">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="modal-title" class="text-base font-bold text-slate-900">Modal</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN, UTILIDADES Y ESTADO INICIAL (PLANTILLA BLANCA - es-CL)
+    // =========================================================================
+    const STORAGE_KEY = 'sistema_taller_white_label_v1';
+    let currentView = 'dashboard';
+    let currentRole = 'Admin';
+    let globalQuery = '';
+    let clientTab = 'clientes'; // 'clientes' | 'vehiculos' | 'conductores'
+    let bodegaTab = 'items';    // 'items' | 'movimientos'
+    let otFilter = 'Todas';     // 'Todas' | 'OT Abierta' | 'OT Cerrada'
+    let vehiculoViewMode = 'cards'; // 'cards' | 'table'
+    let tempVehiculoFoto = '';      // Foto temporal (Data URL o URL externa) en el modal
+
+    // Formateador de moneda CLP
+    function formatCLP(val) {
+      const num = Number(val) || 0;
+      return '$ ' + num.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+    }
+
+    // Formateador de fecha es-CL
+    function formatDateCL(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    // Validación básica de formato RUT chileno (XX.XXX.XXX-X o XXXXXXXX-X)
+    function validateRUTFormat(rut) {
+      if (!rut) return false;
+      const clean = rut.trim().replace(/\./g, '').toUpperCase();
+      return /^\d{7,8}-[\dK]$/.test(clean);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    // Datos iniciales realistas chilenos
+    function getSeedData() {
+      return {
+        config: {
+          nombreTaller: 'Sistema de Taller',
+          subtitulo: 'Administración General',
+          rut: '',
+          direccion: '',
+          telefono: '',
+          correo: ''
+        },
+        clientes: [
+          { id: 'c1', nombreCorto: 'TransAndes', rut: '76.452.190-3', razonSocial: 'Transportes Cordillera Andes SpA', giro: 'Transporte de carga por carretera', direccion: 'Av. Américo Vespucio 1420', comuna: 'Pudahuel', contacto: 'Rodrigo Muñoz', telefono: '+56 9 8765 4321', correo: 'rmunoz@transandes.cl', credito: 'Activa' },
+          { id: 'c2', nombreCorto: 'Logística Sur', rut: '77.812.440-K', razonSocial: 'Servicios Logísticos del Sur Ltda.', giro: 'Logística y distribución', direccion: 'Camino a Melipilla 8920', comuna: 'Maipú', contacto: 'Carolina Silva', telefono: '+56 9 7654 1122', correo: 'csilva@logisticasur.cl', credito: 'Activa' },
+          { id: 'c3', nombreCorto: 'Constructora Maipo', rut: '76.198.332-1', razonSocial: 'Constructora y Áridos Maipo S.A.', giro: 'Construcción de obras civiles', direccion: 'Av. Lo Espejo 0340', comuna: 'San Bernardo', contacto: 'Marcelo Gómez', telefono: '+56 9 9123 8844', correo: 'mgomez@maipo.cl', credito: 'Desactivada' }
+        ],
+        vehiculos: [
+          { id: 'v1', patente: 'KL-PT-84', tipo: 'Camión', marca: 'Volvo', modelo: 'FH 500 6x2', color: 'Blanco', anio: '2022', estado: 'En Taller', revisionTecnica: '2027-01-15', clienteId: 'c1', foto: '' },
+          { id: 'v2', patente: 'JP-RX-22', tipo: 'Semirremolque', marca: 'Randon', modelo: 'SR PT CA 3 Ejes', color: 'Gris Plata', anio: '2021', estado: 'Operativo', revisionTecnica: '2027-05-20', clienteId: 'c1', foto: '' },
+          { id: 'v3', patente: 'GH-YZ-51', tipo: 'Camión', marca: 'Scania', modelo: 'R450 Highline', color: 'Azul', anio: '2020', estado: 'Operativo', revisionTecnica: '2026-12-28', clienteId: 'c2', foto: '' },
+          { id: 'v4', patente: 'ST-BW-19', tipo: 'Camioneta', marca: 'Toyota', modelo: 'Hilux 2.8 4x4', color: 'Blanco', anio: '2023', estado: 'Espera de Repuestos', revisionTecnica: '2027-08-10', clienteId: 'c3', foto: '' },
+          { id: 'v5', patente: 'FG-HK-90', tipo: 'Remolque', marca: 'Goren', modelo: 'Batea 24m3', color: 'Naranja', anio: '2019', estado: 'En Taller', revisionTecnica: '2026-12-10', clienteId: 'c3', foto: '' }
+        ],
+        conductores: [
+          { id: 'd1', nombre: 'Juan Carlos Pérez Soto', rut: '14.523.881-2', clienteId: 'c1' },
+          { id: 'd2', nombre: 'Luis Alberto Rojas Díaz', rut: '16.889.204-5', clienteId: 'c2' },
+          { id: 'd3', nombre: 'Pedro Ignacio Morales', rut: '18.301.449-K', clienteId: 'c3' }
+        ],
+        items: [
+          { id: 'i1', codigo: 'FLT-ACE-01', nombre: 'Filtro de Aceite Volvo FH', categoria: 'Filtros', proveedor: 'Kaufmann S.A.', costo: 24000, venta: 36000, stockMin: 5, stockActual: 12 },
+          { id: 'i2', codigo: 'PAS-FRE-04', nombre: 'Juego Pastillas Freno Delantero', categoria: 'Frenos', proveedor: 'Importadora Bremsen', costo: 85000, venta: 127500, stockMin: 4, stockActual: 3 },
+          { id: 'i3', codigo: 'ACE-15W40', nombre: 'Aceite Motor 15W40 Balde 20L', categoria: 'Lubricantes', proveedor: 'Copec Lubricantes', costo: 62000, venta: 93000, stockMin: 6, stockActual: 2 },
+          { id: 'i4', codigo: 'NEU-295-80', nombre: 'Neumático 295/80 R22.5 Mixto', categoria: 'Neumáticos', proveedor: 'Neumachile SpA', costo: 230000, venta: 345000, stockMin: 4, stockActual: 6 },
+          { id: 'i5', codigo: 'SOL-E7018', nombre: 'Electrodo Soldadura 7018 5Kg', categoria: 'Soldadura', proveedor: 'Indura S.A.', costo: 18500, venta: 27750, stockMin: 5, stockActual: 5 }
+        ],
+        ots: [
+          {
+            id: 'OT101', clienteId: 'c1', patente: 'KL-PT-84', motivo: 'Mantenimiento',
+            trabajos: ['Cambio de aceite y filtros de motor', 'Revisión sistema de frenos neumático', 'Engrase general de chasis', '', ''],
+            observaciones: 'Cliente solicita revisar pequeña fuga en retén trasero.',
+            fechaInicio: '2026-12-18', fechaFin: '', avance: 75, estado: 'OT Abierta'
+          },
+          {
+            id: 'OT102', clienteId: 'c2', patente: 'GH-YZ-51', motivo: 'Reparación',
+            trabajos: ['Cambio de pastillas de freno eje delantero', 'Alineación y balanceo', 'Revisión luces traseras remolque', '', ''],
+            observaciones: 'Urgente para salida a ruta norte el viernes.',
+            fechaInicio: '2026-12-15', fechaFin: '2026-12-20', avance: 100, estado: 'OT Cerrada'
+          },
+          {
+            id: 'OT103', clienteId: 'c3', patente: 'FG-HK-90', motivo: 'Revisión',
+            trabajos: ['Soldadura refuerzo compuerta trasera', 'Revisión pasadores de tolva', '', '', ''],
+            observaciones: 'Pendiente llegada de electrodos adicionales.',
+            fechaInicio: '2026-12-21', fechaFin: '', avance: 40, estado: 'OT Abierta'
+          }
+        ],
+        movimientos: [
+          { id: 'm1', itemId: 'i1', tipo: 'Salida', cantidad: 2, otId: 'OT101', tecnico: 'Carlos Méndez (Mecánico)', fecha: '2026-12-19' },
+          { id: 'm2', itemId: 'i3', tipo: 'Salida', cantidad: 2, otId: 'OT101', tecnico: 'Carlos Méndez (Mecánico)', fecha: '2026-12-19' },
+          { id: 'm3', itemId: 'i2', tipo: 'Salida', cantidad: 1, otId: 'OT102', tecnico: 'Jorge Tapia (Mecánico)', fecha: '2026-12-16' },
+          { id: 'm4', itemId: 'i5', tipo: 'Salida', cantidad: 1, otId: 'OT103', tecnico: 'Andrés Soto (Soldador)', fecha: '2026-12-21' }
+        ],
+        entregas: [
+          {
+            id: 'ACT-001', otId: 'OT102', kilometraje: '412.500', conductor: 'Luis Alberto Rojas Díaz',
+            fecha: '2026-12-20', conformidad: true, firmaData: ''
+          }
+        ],
+        checklists: [
+          {
+            id: 'CHK-001', patente: 'KL-PT-84', kilometraje: '528.900', hubodometro: '529.120', fecha: '2026-12-18',
+            items: {
+              'Check Engine': 'OK', 'Luces Altas/Bajas': 'OK', 'Luces Freno/Viraje': 'Necesita revisión',
+              'Nivel Aceite Motor': 'OK', 'Nivel Refrigerante': 'OK', 'Filtro Aire': 'Necesita revisión',
+              'Neumáticos Delanteros': 'OK', 'Neumáticos Tracción': 'Falla', 'Extintor': 'OK', 'Triángulos / Cuñas': 'OK'
+            }
+          }
+        ],
+        presupuestos: [
+          { id: 'P13048', clienteId: 'c1', fecha: '2026-12-14', estado: 'Aprobado', origen: 'LAUDUS', notas: 'Mantención preventiva 500.000 km.' },
+          { id: 'P13049', clienteId: 'c2', fecha: '2026-12-19', estado: 'Pendiente', origen: 'WORD', notas: 'Reparación sistema frenos y sensores ABS.' },
+          { id: 'P13050', clienteId: 'c3', fecha: '2026-12-20', estado: 'Rechazado', origen: 'LAUDUS', notas: 'Pintura completa tolva batea.' }
+        ],
+        compras: [
+          { id: 'cmp1', fecha: '2026-12-10', tipoDoc: '33 - F.E', folio: '45821', proveedor: 'Kaufmann S.A.', otId: 'OT101', centroCosto: 'Taller', monto: 285000, estatus: 'Cancelado', formaPago: 'Transferencia', banco: 'Santander' },
+          { id: 'cmp2', fecha: '2026-12-16', tipoDoc: '33 - F.E', folio: '98210', proveedor: 'Importadora Bremsen', otId: 'OT102', centroCosto: 'Mercadería', monto: 412000, estatus: 'No cancelado', formaPago: 'Transferencia', banco: 'Scotiabank' },
+          { id: 'cmp3', fecha: '2026-12-19', tipoDoc: '34 - F.NA', folio: '1204', proveedor: 'Copec Lubricantes', otId: 'OT101', centroCosto: 'Combustible', monto: 195000, estatus: 'Cancelado', formaPago: 'Tarjeta Débito', banco: 'BancoEstado' }
+        ],
+        garantias: [
+          {
+            id: 'GAR-001', clienteId: 'c2', patente: 'GH-YZ-51', otId: 'OT102',
+            motivo: 'Ruido en pastilla delantera izquierda', problema: 'Vibración al frenar a más de 60 km/h',
+            fechaIncidente: '2026-12-22', descripcion: 'Se revisa torque de caliper y asentamiento de pastilla.',
+            resolucion: 'Reajuste de soporte y prueba de ruta sin costo.'
+          }
+        ]
+      };
+    }
+
+    let db = loadData();
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Error leyendo localStorage:', e);
+      }
+      const seed = getSeedData();
+      saveData(seed);
+      return seed;
+    }
+
+    function saveData(data = db) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        showToast('Error al guardar en almacenamiento local', 'error');
+      }
+    }
+
+    function applyBranding() {
+      const cfg = db.config || { nombreTaller: 'Sistema de Taller', subtitulo: 'Administración General' };
+      const titleEl = document.getElementById('brand-name-display');
+      const subEl = document.getElementById('brand-sub-display');
+      if (titleEl) titleEl.textContent = cfg.nombreTaller || 'Sistema de Taller';
+      if (subEl) subEl.textContent = cfg.subtitulo || 'Administración General';
+      document.title = `${cfg.nombreTaller || 'Sistema de Taller'} - Administración de Taller`;
+    }
+
+    function resetData() {
+      db = getSeedData();
+      saveData();
+      closeModal();
+      showToast('Datos de ejemplo restaurados correctamente.', 'success');
+      renderCurrentView();
+    }
+
+    // Helpers de relación
+    function getClienteName(id) {
+      const c = db.clientes.find(x => x.id === id);
+      return c ? c.nombreCorto : 'Sin Cliente';
+    }
+
+    function getItem(id) {
+      return db.items.find(x => x.id === id);
+    }
+
+    function getOTRepuestosTotal(otId) {
+      return db.movimientos
+        .filter(m => m.otId === otId && m.tipo === 'Salida')
+        .reduce((sum, m) => {
+          const item = getItem(m.itemId);
+          return sum + (item ? item.venta * Number(m.cantidad) : 0);
+        }, 0);
+    }
+
+    function nextOTId() {
+      const nums = db.ots.map(o => parseInt(o.id.replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+      const max = nums.length ? Math.max(...nums) : 100;
+      return `OT${max + 1}`;
+    }
+
+    function nextPresupuestoId() {
+      const nums = db.presupuestos.map(p => parseInt(p.id.replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+      const max = nums.length ? Math.max(...nums) : 13047;
+      return `P${max + 1}`;
+    }
+
+    // =========================================================================
+    // 5. CLIENTES, VEHÍCULOS (CON DASHBOARD Y FOTOS) Y CONDUCTORES
+    // =========================================================================
+    function getVehiculoIcon(tipo) {
+      const map = {
+        'Camión': 'fa-truck',
+        'Camioneta': 'fa-truck-pickup',
+        'Automóvil': 'fa-car',
+        'Furgón': 'fa-van-shuttle',
+        'Semirremolque': 'fa-trailer',
+        'Remolque': 'fa-trailer',
+        'Carro': 'fa-caravan'
+      };
+      return map[tipo] || 'fa-car-side';
+    }
+
+    function getVehiculoEstado(v) {
+      if (v.estado) return v.estado;
+      const hasOpenOT = db.ots.some(o => o.patente === v.patente && o.estado === 'OT Abierta');
+      return hasOpenOT ? 'En Taller' : 'Operativo';
+    }
+
+    function isRevisionProximaOVencida(fechaStr) {
+      if (!fechaStr) return false;
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const rev = new Date(fechaStr + 'T00:00:00');
+      const diffDias = (rev - hoy) / (1000 * 60 * 60 * 24);
+      return diffDias <= 30;
+    }
+
+    function renderVehiculoThumbnail(v, sizeClass = 'w-14 h-10') {
+      if (v.foto) {
+        return `<img src="${v.foto}" alt="${v.patente}" class="${sizeClass} rounded-lg object-cover border border-slate-200 bg-slate-100 shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div style="display:none" class="${sizeClass} rounded-lg bg-slate-100 border border-slate-200 text-slate-400 items-center justify-center shrink-0"><i class="fa-solid ${getVehiculoIcon(v.tipo)}"></i></div>`;
+      }
+      return `<div class="${sizeClass} rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid ${getVehiculoIcon(v.tipo)}"></i></div>`;
+    }
+
+    function renderVehiculosDashboard() {
+      const total = db.vehiculos.length;
+      const enTaller = db.vehiculos.filter(v => getVehiculoEstado(v) === 'En Taller' || db.ots.some(o => o.patente === v.patente && o.estado === 'OT Abierta')).length;
+      const operativos = db.vehiculos.filter(v => getVehiculoEstado(v) === 'Operativo').length;
+      const alertasRev = db.vehiculos.filter(v => isRevisionProximaOVencida(v.revisionTecnica)).length;
+
+      // Distribución por Tipo
+      const tipoCounts = {};
+      db.vehiculos.forEach(v => {
+        tipoCounts[v.tipo] = (tipoCounts[v.tipo] || 0) + 1;
+      });
+
+      // Distribución por Estado
+      const estadosOrden = ['Operativo', 'En Taller', 'Espera de Repuestos', 'Inactivo'];
+      const estadoColors = {
+        'Operativo': 'bg-emerald-500',
+        'En Taller': 'bg-amber-500',
+        'Espera de Repuestos': 'bg-orange-500',
+        'Inactivo': 'bg-slate-400'
+      };
+      const estadoCounts = { 'Operativo': 0, 'En Taller': 0, 'Espera de Repuestos': 0, 'Inactivo': 0 };
+      db.vehiculos.forEach(v => {
+        const est = getVehiculoEstado(v);
+        estadoCounts[est] = (estadoCounts[est] || 0) + 1;
+      });
+
+      return `
+        <div class="space-y-4 mb-5">
+          <!-- KPIs de Flota -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Vehículos</p>
+                <p class="text-3xl font-extrabold text-slate-900 mt-1">${total}</p>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-truck-front"></i>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">En Taller</p>
+                <p class="text-3xl font-extrabold text-amber-600 mt-1">${enTaller}</p>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-wrench"></i>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Operativos / Al Día</p>
+                <p class="text-3xl font-extrabold text-emerald-600 mt-1">${operativos}</p>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Alerta Rev. Técnica</p>
+                <p class="text-3xl font-extrabold ${alertasRev > 0 ? 'text-red-600' : 'text-slate-900'} mt-1">${alertasRev}</p>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-calendar-xmark"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gráficos de Distribución -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-amber-500"></i> Distribución por Tipo de Vehículo
+              </h4>
+              <div class="space-y-2.5">
+                ${Object.entries(tipoCounts).map(([tipo, count]) => {
+                  const pct = total ? Math.round((count / total) * 100) : 0;
+                  return `
+                    <div>
+                      <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid ${getVehiculoIcon(tipo)} text-slate-400"></i> ${tipo}</span>
+                        <span>${count} (${pct}%)</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-slate-800 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-chart-bar text-emerald-500"></i> Distribución por Estado de Flota
+              </h4>
+              <div class="space-y-2.5">
+                ${estadosOrden.map(est => {
+                  const count = estadoCounts[est] || 0;
+                  const pct = total ? Math.round((count / total) * 100) : 0;
+                  return `
+                    <div>
+                      <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                        <span>${est}</span>
+                        <span>${count} (${pct}%)</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full ${estadoColors[est] || 'bg-slate-400'} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra de Herramientas de Vista -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+            <p class="text-sm font-bold text-slate-800">Flota Registrada (${db.vehiculos.length})</p>
+            <div class="inline-flex bg-white border border-slate-200 rounded-xl p-1 shadow-sm self-start sm:self-auto">
+              <button onclick="vehiculoViewMode='cards'; renderCurrentView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${vehiculoViewMode === 'cards' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                <i class="fa-solid fa-grip"></i> Tarjetas
+              </button>
+              <button onclick="vehiculoViewMode='table'; renderCurrentView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${vehiculoViewMode === 'table' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                <i class="fa-solid fa-table-list"></i> Tabla
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderClientesFlota(el) {
+      el.innerHTML = `
+        <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Clientes, Vehículos y Conductores</h2>
+            <p class="text-sm text-slate-500">Administración completa de empresas (RUT), flota pesada con fotografías y choferes.</p>
+          </div>
+          <div class="flex gap-2">
+            ${clientTab === 'clientes' ? `<button onclick="openClienteModal()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Nuevo Cliente</button>` : ''}
+            ${clientTab === 'vehiculos' ? `<button onclick="openVehiculoModal()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Nuevo Vehículo</button>` : ''}
+            ${clientTab === 'conductores' ? `<button onclick="openConductorModal()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Nuevo Conductor</button>` : ''}
+          </div>
+        </div>
+
+        <div class="flex gap-2 border-b border-slate-200 mb-4">
+          ${[
+            { id: 'clientes', label: 'Clientes', icon: 'fa-building' },
+            { id: 'vehiculos', label: 'Vehículos', icon: 'fa-truck' },
+            { id: 'conductores', label: 'Conductores', icon: 'fa-id-card' }
+          ].map(t => `
+            <button onclick="clientTab='${t.id}'; renderCurrentView()" class="px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${clientTab === t.id ? 'border-amber-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+              <i class="fa-solid ${t.icon}"></i> ${t.label}
+            </button>
+          `).join('')}
+        </div>
+
+        ${clientTab === 'vehiculos' ? renderVehiculosDashboard() : ''}
+
+        ${clientTab === 'vehiculos' && vehiculoViewMode === 'cards' ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            ${db.vehiculos.filter(v => !globalQuery || `${v.patente} ${v.marca} ${v.modelo} ${v.tipo} ${getClienteName(v.clienteId)}`.toLowerCase().includes(globalQuery)).map(v => {
+              const est = getVehiculoEstado(v);
+              const badgeCls = est === 'Operativo' ? 'bg-emerald-100 text-emerald-800' : est === 'En Taller' ? 'bg-amber-100 text-amber-800' : est === 'Espera de Repuestos' ? 'bg-orange-100 text-orange-800' : 'bg-slate-200 text-slate-700';
+              const alertaRev = isRevisionProximaOVencida(v.revisionTecnica);
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+                  <div class="relative h-40 bg-slate-100 overflow-hidden cursor-pointer" onclick="openVehiculoFicha('${v.id}')">
+                    ${v.foto ? `
+                      <img src="${v.foto}" alt="${v.patente}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                      <div style="display:none" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
+                        <i class="fa-solid ${getVehiculoIcon(v.tipo)} text-4xl mb-1"></i>
+                        <span class="text-[11px] font-semibold">Sin fotografía</span>
+                      </div>
+                    ` : `
+                      <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
+                        <i class="fa-solid ${getVehiculoIcon(v.tipo)} text-4xl mb-1"></i>
+                        <span class="text-[11px] font-semibold">Sin fotografía</span>
+                      </div>
+                    `}
+                    <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/85 text-white font-mono text-xs font-extrabold tracking-wider">${v.patente}</span>
+                    <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls} shadow-sm">${est}</span>
+                  </div>
+                  <div class="p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                      <p class="font-extrabold text-slate-900 text-sm">${v.marca} ${v.modelo} ${v.anio ? `<span class="text-slate-400 font-normal">(${v.anio})</span>` : ''}</p>
+                      <p class="text-xs text-slate-500 mt-0.5">${v.tipo} • ${v.color || 'Sin color'}</p>
+                      <p class="text-xs text-slate-600 mt-1.5 font-medium"><i class="fa-solid fa-building text-slate-400 mr-1"></i> ${getClienteName(v.clienteId)}</p>
+                      ${v.revisionTecnica ? `<p class="text-[11px] mt-1 font-semibold ${alertaRev ? 'text-red-600' : 'text-slate-500'}"><i class="fa-regular fa-calendar mr-1"></i> Rev. Técnica: ${formatDateCL(v.revisionTecnica)} ${alertaRev ? '(Próxima/Vencida)' : ''}</p>` : ''}
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">
+                      <button onclick="openVehiculoFicha('${v.id}')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Ver Ficha</button>
+                      <button onclick="openVehiculoModal('${v.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          ${clientTab === 'clientes' ? `
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
+                <tr><th class="px-4 py-3">Nombre</th><th class="px-4 py-3">RUT</th><th class="px-4 py-3">Razón Social</th><th class="px-4 py-3">Comuna</th><th class="px-4 py-3">Contacto</th><th class="px-4 py-3">Línea Crédito</th><th class="px-4 py-3 text-right">Acciones</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.clientes.map(c => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-bold text-slate-900">${c.nombreCorto}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${c.rut}</td>
+                    <td class="px-4 py-3 text-slate-600">${c.razonSocial}</td>
+                    <td class="px-4 py-3 text-slate-600">${c.comuna}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${c.contacto}<br>${c.telefono}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${c.credito === 'Activa' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${c.credito}</span></td>
+                    <td class="px-4 py-3 text-right"><button onclick="openClienteModal('${c.id}')" class="p-1.5 text-slate-500 hover:text-amber-600"><i class="fa-solid fa-pen"></i></button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          ` : clientTab === 'vehiculos' ? `
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
+                <tr><th class="px-4 py-3">Foto</th><th class="px-4 py-3">Patente</th><th class="px-4 py-3">Tipo</th><th class="px-4 py-3">Marca / Modelo</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3">Rev. Técnica</th><th class="px-4 py-3">Cliente</th><th class="px-4 py-3 text-right">Acciones</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.vehiculos.filter(v => !globalQuery || `${v.patente} ${v.marca} ${v.modelo} ${v.tipo} ${getClienteName(v.clienteId)}`.toLowerCase().includes(globalQuery)).map(v => {
+                  const est = getVehiculoEstado(v);
+                  const badgeCls = est === 'Operativo' ? 'bg-emerald-100 text-emerald-800' : est === 'En Taller' ? 'bg-amber-100 text-amber-800' : est === 'Espera de Repuestos' ? 'bg-orange-100 text-orange-800' : 'bg-slate-200 text-slate-700';
+                  const alertaRev = isRevisionProximaOVencida(v.revisionTecnica);
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-4 py-2">${renderVehiculoThumbnail(v)}</td>
+                      <td class="px-4 py-3 font-mono font-bold text-slate-900">${v.patente}</td>
+                      <td class="px-4 py-3">${v.tipo}</td>
+                      <td class="px-4 py-3">${v.marca} ${v.modelo}</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badgeCls}">${est}</span></td>
+                      <td class="px-4 py-3 text-xs ${alertaRev ? 'text-red-600 font-bold' : 'text-slate-600'}">${v.revisionTecnica ? formatDateCL(v.revisionTecnica) : '-'}</td>
+                      <td class="px-4 py-3 font-medium">${getClienteName(v.clienteId)}</td>
+                      <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <button onclick="openVehiculoFicha('${v.id}')" class="p-1.5 text-slate-500 hover:text-slate-900" title="Ver ficha"><i class="fa-solid fa-eye"></i></button>
+                        <button onclick="openVehiculoModal('${v.id}')" class="p-1.5 text-slate-500 hover:text-amber-600" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          ` : `
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
+                <tr><th class="px-4 py-3">Nombre Conductor</th><th class="px-4 py-3">RUT</th><th class="px-4 py-3">Cliente Asignado</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.conductores.map(d => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-bold text-slate-900">${d.nombre}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${d.rut}</td>
+                    <td class="px-4 py-3">${getClienteName(d.clienteId)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `}
+        </div>
+        `}
+      `;
+    }
+
+    // =========================================================================
+    // 2. ÓRDENES DE TRABAJO (OT)
+    // =========================================================================
+    function renderOTs(el) {
+      let filtered = db.ots.filter(o => {
+        if (otFilter !== 'Todas' && o.estado !== otFilter) return false;
+        if (globalQuery) {
+          const hay = `${o.id} ${o.patente} ${getClienteName(o.clienteId)} ${o.motivo} ${o.observaciones}`.toLowerCase();
+          return hay.includes(globalQuery);
+        }
+        return true;
+      });
+
+      el.innerHTML = `
+        <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Órdenes de Trabajo (OT)</h2>
+            <p class="text-sm text-slate-500">Gestión correlativa automática con cálculo de repuestos vinculados.</p>
+          </div>
+          <button onclick="openOTModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus"></i> Crear Nueva OT
+          </button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          ${['Todas', 'OT Abierta', 'OT Cerrada'].map(f => `
+            <button onclick="otFilter='${f}'; renderCurrentView()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${otFilter === f ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+              ${f}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Tabla Responsiva -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 font-bold">
+              <tr>
+                <th class="px-4 py-3">N° OT</th>
+                <th class="px-4 py-3">Cliente</th>
+                <th class="px-4 py-3">Patente</th>
+                <th class="px-4 py-3">Motivo</th>
+                <th class="px-4 py-3">Avance</th>
+                <th class="px-4 py-3">Repuestos ($)</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.length === 0 ? `<tr><td colspan="8" class="p-6 text-center text-slate-400">No se encontraron Órdenes de Trabajo.</td></tr>` : filtered.map(ot => `
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-extrabold text-slate-900">${ot.id}</td>
+                  <td class="px-4 py-3 font-medium text-slate-700">${getClienteName(ot.clienteId)}</td>
+                  <td class="px-4 py-3"><span class="font-mono text-xs bg-slate-100 px-2 py-1 rounded-md font-semibold">${ot.patente}</span></td>
+                  <td class="px-4 py-3 text-slate-600">${ot.motivo}</td>
+                  <td class="px-4 py-3 min-w-[140px]">
+                    <div class="flex items-center gap-2">
+                      <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${ot.avance >= 100 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width:${ot.avance}%"></div>
+                      </div>
+                      <span class="text-xs font-bold text-slate-700">${ot.avance}%</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 font-bold text-slate-800">${formatCLP(getOTRepuestosTotal(ot.id))}</td>
+                  <td class="px-4 py-3">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${ot.estado === 'OT Abierta' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${ot.estado}</span>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <button onclick="openOTModal('${ot.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg" title="Editar"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <button onclick="deleteOT('${ot.id}')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openOTModal(otId = null) {
+      const ot = otId ? db.ots.find(o => o.id === otId) : {
+        id: nextOTId(), clienteId: db.clientes[0]?.id || '', patente: db.vehiculos[0]?.patente || '',
+        motivo: 'Mantenimiento', trabajos: ['', '', '', '', ''], observaciones: '',
+        fechaInicio: todayISO(), fechaFin: '', avance: 0, estado: 'OT Abierta'
+      };
+      const isEdit = Boolean(otId);
+      openModal(isEdit ? `Editar ${ot.id}` : `Nueva Orden de Trabajo (${ot.id})`, `
+        <form onsubmit="saveOT(event, ${isEdit}, '${ot.id}')" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Correlativo OT</label>
+              <input type="text" value="${ot.id}" disabled class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm font-bold text-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
+              <select name="estado" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                <option value="OT Abierta" ${ot.estado === 'OT Abierta' ? 'selected' : ''}>OT Abierta</option>
+                <option value="OT Cerrada" ${ot.estado === 'OT Cerrada' ? 'selected' : ''}>OT Cerrada</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cliente</label>
+              <select name="clienteId" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                ${db.clientes.map(c => `<option value="${c.id}" ${c.id === ot.clienteId ? 'selected' : ''}>${c.nombreCorto} (${c.rut})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Patente Vehículo</label>
+              <select name="patente" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono">
+                ${db.vehiculos.map(v => `<option value="${v.patente}" ${v.patente === ot.patente ? 'selected' : ''}>${v.patente} - ${v.marca} ${v.modelo}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Motivo</label>
+              <select name="motivo" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                ${['Mantenimiento', 'Reparación', 'Revisión'].map(m => `<option value="${m}" ${ot.motivo === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Avance: <span id="ot-avance-label" class="font-bold text-amber-600">${ot.avance}%</span></label>
+              <input type="range" name="avance" min="0" max="100" value="${ot.avance}" oninput="document.getElementById('ot-avance-label').textContent = this.value + '%'" class="w-full accent-amber-500 mt-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha Inicio</label>
+              <input type="date" name="fechaInicio" value="${ot.fechaInicio}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha Fin</label>
+              <input type="date" name="fechaFin" value="${ot.fechaFin}" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Detalle de Trabajos (Trabajo 1 al 5)</label>
+            <div class="space-y-2">
+              ${[0,1,2,3,4].map(i => `
+                <input type="text" name="trabajo${i}" value="${ot.trabajos[i] || ''}" placeholder="Trabajo ${i+1}..." class="w-full px-3 py-1.5 border border-slate-200 rounded-xl text-sm" />
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Observaciones</label>
+            <textarea name="observaciones" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">${ot.observaciones}</textarea>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600">Total Repuestos Vinculados (Automático)</span>
+            <span class="text-base font-extrabold text-slate-900">${formatCLP(getOTRepuestosTotal(ot.id))}</span>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-slate-900 bg-amber-500 hover:bg-amber-600">Guardar OT</button>
+          </div>
+        </form>
+      `, 'max-w-3xl');
+    }
+
+    function saveOT(e, isEdit, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id,
+        clienteId: fd.get('clienteId'),
+        patente: fd.get('patente'),
+        motivo: fd.get('motivo'),
+        estado: fd.get('estado'),
+        avance: Number(fd.get('avance')),
+        fechaInicio: fd.get('fechaInicio'),
+        fechaFin: fd.get('fechaFin'),
+        trabajos: [0,1,2,3,4].map(i => fd.get(`trabajo${i}`) || ''),
+        observaciones: fd.get('observaciones') || ''
+      };
+      if (isEdit) {
+        const idx = db.ots.findIndex(o => o.id === id);
+        if (idx >= 0) db.ots[idx] = data;
+      } else {
+        db.ots.push(data);
+      }
+      saveData();
+      closeModal();
+      showToast(`Orden de Trabajo ${id} guardada.`);
+      renderCurrentView();
+    }
+
+    function deleteOT(id) {
+      db.ots = db.ots.filter(o => o.id !== id);
+      saveData();
+      showToast(`Orden de Trabajo ${id} eliminada.`, 'info');
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 3. ACTAS DE ENTREGA (CON FIRMA DIGITAL CANVAS HTML5)
+    // =========================================================================
+    function renderEntregas(el) {
+      el.innerHTML = `
+        <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Actas de Entrega</h2>
+            <p class="text-sm text-slate-500">Registro de conformidad del taller con firma digital en pantalla.</p>
+          </div>
+          <button onclick="openEntregaModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-file-signature"></i> Nueva Acta de Entrega
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${db.entregas.map(a => `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-extrabold text-slate-900">${a.id}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Conforme</span>
+                </div>
+                <p class="text-xs text-slate-600"><strong>OT Vinculada:</strong> ${a.otId}</p>
+                <p class="text-xs text-slate-600 mt-1"><strong>Conductor:</strong> ${a.conductor}</p>
+                <p class="text-xs text-slate-600 mt-1"><strong>Kilometraje:</strong> ${a.kilometraje} km</p>
+                <p class="text-xs text-slate-500 mt-1"><strong>Fecha:</strong> ${formatDateCL(a.fecha)}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100">
+                <p class="text-[11px] font-semibold text-slate-400 mb-1">Firma Digital:</p>
+                ${a.firmaData ? `<img src="${a.firmaData}" alt="Firma" class="h-16 border border-slate-200 rounded-lg bg-slate-50 w-full object-contain" />` : `<div class="h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50 flex items-center justify-center text-xs text-slate-400">Registrada en papel</div>`}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    let sigCtx = null, sigDrawing = false, sigCanvas = null;
+
+    function openEntregaModal() {
+      const nextId = `ACT-${String(db.entregas.length + 1).padStart(3, '0')}`;
+      openModal(`Nueva Acta de Entrega (${nextId})`, `
+        <form onsubmit="saveEntrega(event, '${nextId}')" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">OT Vinculada</label>
+              <select name="otId" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                ${db.ots.map(o => `<option value="${o.id}">${o.id} - ${o.patente} (${getClienteName(o.clienteId)})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kilometraje Entrega</label>
+              <input type="text" name="kilometraje" required placeholder="Ej: 452.100" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Conductor que retira</label>
+              <input type="text" name="conductor" required placeholder="Nombre completo" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha Entrega</label>
+              <input type="date" name="fecha" value="${todayISO()}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer">
+            <input type="checkbox" name="conformidad" required class="mt-0.5 accent-amber-500 w-4 h-4" />
+            <span class="text-xs text-slate-700 leading-relaxed">Declaro recibir el vehículo a entera conformidad según los trabajos realizados por <strong>${db.config?.nombreTaller || 'el Taller'}</strong>, aceptando las condiciones de garantía y entrega.</span>
+          </label>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-600">Panel de Firma Digital</label>
+              <button type="button" onclick="clearSignature()" class="text-xs font-semibold text-orange-600 hover:underline">Limpiar firma</button>
+            </div>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden">
+              <canvas id="signature-pad" width="520" height="160" class="signature-canvas w-full h-40 block"></canvas>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-slate-900 bg-amber-500 hover:bg-amber-600">Guardar Acta</button>
+          </div>
+        </form>
+      `);
+      setTimeout(initSignaturePad, 50);
+    }
+
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signature-pad');
+      if (!sigCanvas) return;
+      sigCtx = sigCanvas.getContext('2d');
+      sigCtx.lineWidth = 2.5;
+      sigCtx.lineCap = 'round';
+      sigCtx.strokeStyle = '#0f172a';
+
+      const getPos = (e) => {
+        const rect = sigCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (sigCanvas.width / rect.width),
+          y: (clientY - rect.top) * (sigCanvas.height / rect.height)
+        };
+      };
+
+      const start = (e) => { e.preventDefault(); sigDrawing = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
+      const move = (e) => { if (!sigDrawing) return; e.preventDefault(); const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
+      const end = () => { sigDrawing = false; };
+
+      sigCanvas.addEventListener('mousedown', start);
+      sigCanvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      sigCanvas.addEventListener('touchstart', start, { passive: false });
+      sigCanvas.addEventListener('touchmove', move, { passive: false });
+      sigCanvas.addEventListener('touchend', end);
+    }
+
+    function clearSignature() {
+      if (sigCtx && sigCanvas) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    }
+
+    function saveEntrega(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const firmaData = sigCanvas ? sigCanvas.toDataURL('image/png') : '';
+      db.entregas.unshift({
+        id,
+        otId: fd.get('otId'),
+        kilometraje: fd.get('kilometraje'),
+        conductor: fd.get('conductor'),
+        fecha: fd.get('fecha'),
+        conformidad: true,
+        firmaData
+      });
+      saveData();
+      closeModal();
+      showToast(`Acta de Entrega ${id} guardada con firma.`);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 4. CHECKLIST DE INSPECCIÓN
+    // =========================================================================
+    const CHECKLIST_SECTIONS = [
+      { title: 'Motor y Electrónica', items: ['Check Engine', 'Testigos Tablero'] },
+      { title: 'Luces', items: ['Luces Altas/Bajas', 'Luces Freno/Viraje', 'Baliza / Faeneros'] },
+      { title: 'Líquidos y Filtros', items: ['Nivel Aceite Motor', 'Nivel Refrigerante', 'Líquido de Frenos', 'Filtro Aire'] },
+      { title: 'Neumáticos', items: ['Neumáticos Delanteros', 'Neumáticos Tracción', 'Neumático Repuesto'] },
+      { title: 'Seguridad y Accesorios', items: ['Extintor', 'Triángulos / Cuñas', 'Botiquín / Chaleco'] }
+    ];
+    let tempChecklistState = {};
+
+    function renderChecklist(el) {
+      CHECKLIST_SECTIONS.forEach(s => s.items.forEach(it => {
+        if (!tempChecklistState[it]) tempChecklistState[it] = 'OK';
+      }));
+
+      el.innerHTML = `
+        <div class="mb-5">
+          <h2 class="text-2xl font-extrabold text-slate-900">Checklist de Inspección</h2>
+          <p class="text-sm text-slate-500">Evaluación rápida por secciones con registro de Kilometraje y Hubodómetro.</p>
+        </div>
+
+        <form onsubmit="saveChecklist(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Patente</label>
+              <select name="patente" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono">
+                ${db.vehiculos.map(v => `<option value="${v.patente}">${v.patente} (${v.marca})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kilometraje</label>
+              <input type="text" name="kilometraje" required placeholder="Ej: 528.900" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Hubodómetro</label>
+              <input type="text" name="hubodometro" placeholder="Ej: 529.120" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${CHECKLIST_SECTIONS.map(sec => `
+              <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <div class="bg-slate-50 px-4 py-2 font-bold text-xs uppercase tracking-wider text-slate-700 border-b border-slate-200">${sec.title}</div>
+                <div class="divide-y divide-slate-100">
+                  ${sec.items.map(it => {
+                    const val = tempChecklistState[it];
+                    return `
+                      <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-sm font-medium text-slate-800">${it}</span>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${[
+                            { k: 'OK', cls: 'bg-emerald-600 text-white' },
+                            { k: 'Necesita revisión', cls: 'bg-amber-500 text-slate-900' },
+                            { k: 'Falla', cls: 'bg-red-600 text-white' },
+                            { k: 'N/A', cls: 'bg-slate-600 text-white' }
+                          ].map(opt => `
+                            <button type="button" onclick="setCheckItem('${it}', '${opt.k}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${val === opt.k ? opt.cls + ' border-transparent' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${opt.k}</button>
+                          `).join('')}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-check"></i> Guardar Inspección
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h3 class="font-bold text-slate-900 mb-3">Historial de Inspecciones (${db.checklists.length})</h3>
+          <div class="space-y-2">
+            ${db.checklists.map(c => {
+              const fallas = Object.values(c.items || {}).filter(v => v === 'Falla').length;
+              const rev = Object.values(c.items || {}).filter(v => v === 'Necesita revisión').length;
+              return `
+                <div class="p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div>
+                    <strong class="text-slate-900">${c.id}</strong> • <span class="font-mono font-bold text-amber-600">${c.patente}</span>
+                    <span class="text-slate-500 ml-2">${formatDateCL(c.fecha)} • Km: ${c.kilometraje} • Hub: ${c.hubodometro || '-'}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${fallas > 0 ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">${fallas} Falla(s)</span>` : ''}
+                    ${rev > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">${rev} Revisión</span>` : ''}
+                    ${fallas === 0 && rev === 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Todo OK</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setCheckItem(item, status) {
+      tempChecklistState[item] = status;
+      renderCurrentView();
+    }
+
+    function saveChecklist(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = `CHK-${String(db.checklists.length + 1).padStart(3, '0')}`;
+      db.checklists.unshift({
+        id,
+        patente: fd.get('patente'),
+        kilometraje: fd.get('kilometraje'),
+        hubodometro: fd.get('hubodometro') || '',
+        fecha: todayISO(),
+        items: { ...tempChecklistState }
+      });
+      tempChecklistState = {};
+      saveData();
+      showToast(`Inspección ${id} guardada correctamente.`);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // MODALES DE CLIENTES Y VEHÍCULOS
+    // =========================================================================
+    function openClienteModal(id = null) {
+      const c = id ? db.clientes.find(x => x.id === id) : {
+        id: 'c' + Date.now(), nombreCorto: '', rut: '', razonSocial: '', giro: '',
+        direccion: '', comuna: '', contacto: '', telefono: '', correo: '', credito: 'Activa'
+      };
+      const isEdit = Boolean(id);
+      openModal(isEdit ? `Editar Cliente (${c.nombreCorto})` : 'Nuevo Cliente', `
+        <form onsubmit="saveCliente(event, ${isEdit}, '${c.id}')" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input name="nombreCorto" value="${c.nombreCorto}" required placeholder="Nombre corto" class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <input name="rut" value="${c.rut}" required placeholder="RUT (ej: 76.452.190-3)" class="px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono" />
+            <input name="razonSocial" value="${c.razonSocial}" required placeholder="Razón social" class="px-3 py-2 border border-slate-200 rounded-xl text-sm sm:col-span-2" />
+            <input name="giro" value="${c.giro}" placeholder="Giro" class="px-3 py-2 border border-slate-200 rounded-xl text-sm sm:col-span-2" />
+            <input name="direccion" value="${c.direccion}" placeholder="Dirección" class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <input name="comuna" value="${c.comuna}" placeholder="Comuna" class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <input name="contacto" value="${c.contacto}" placeholder="Nombre contacto" class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <input name="telefono" value="${c.telefono}" placeholder="Teléfono" class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <input name="correo" type="email" value="${c.correo}" placeholder="Correo electrónico" class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <select name="credito" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option value="Activa" ${c.credito === 'Activa' ? 'selected' : ''}>Crédito: Activa</option>
+              <option value="Desactivada" ${c.credito === 'Desactivada' ? 'selected' : ''}>Crédito: Desactivada</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-900">Guardar Cliente</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCliente(e, isEdit, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      if (!validateRUTFormat(fd.get('rut'))) {
+        showToast('Formato de RUT inválido. Ej: 76.452.190-3', 'error');
+        return;
+      }
+      const data = { id, ...Object.fromEntries(fd.entries()) };
+      if (isEdit) {
+        const idx = db.clientes.findIndex(x => x.id === id);
+        if (idx >= 0) db.clientes[idx] = data;
+      } else {
+        db.clientes.push(data);
+      }
+      saveData();
+      closeModal();
+      showToast(isEdit ? 'Cliente actualizado.' : 'Cliente registrado.');
+      renderCurrentView();
+    }
+
+    function openVehiculoModal(id = null) {
+      const v = id ? db.vehiculos.find(x => x.id === id) : {
+        id: 'v' + Date.now(), patente: '', tipo: 'Camión', marca: '', modelo: '',
+        color: '', anio: '', estado: 'Operativo', revisionTecnica: '',
+        clienteId: db.clientes[0]?.id || '', foto: ''
+      };
+      const isEdit = Boolean(id);
+      tempVehiculoFoto = v.foto || '';
+
+      openModal(isEdit ? `Editar Vehículo (${v.patente})` : 'Nuevo Vehículo', `
+        <form onsubmit="saveVehiculo(event, ${isEdit}, '${v.id}')" class="space-y-4">
+          <!-- Sección de Fotografía -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Fotografía del Vehículo</label>
+            <div class="flex flex-col sm:flex-row gap-4 items-center">
+              <div id="vehiculo-foto-preview" class="w-full sm:w-44 h-28 rounded-xl border-2 border-dashed border-slate-300 bg-white overflow-hidden flex items-center justify-center shrink-0">
+                ${tempVehiculoFoto ? `
+                  <img src="${tempVehiculoFoto}" alt="Vista previa" class="w-full h-full object-cover" />
+                ` : `
+                  <div class="text-center text-slate-400">
+                    <i class="fa-solid ${getVehiculoIcon(v.tipo)} text-2xl mb-1"></i>
+                    <p class="text-[11px] font-medium">Sin fotografía</p>
+                  </div>
+                `}
+              </div>
+              <div class="flex-1 w-full space-y-2">
+                <div class="flex flex-wrap gap-2">
+                  <label class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl cursor-pointer inline-flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-camera"></i> Subir desde dispositivo
+                    <input type="file" accept="image/*" class="hidden" onchange="handleVehiculoFotoFile(event)" />
+                  </label>
+                  <button type="button" onclick="clearVehiculoFoto()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash"></i> Quitar foto
+                  </button>
+                </div>
+                <input id="vehiculo-foto-url" type="url" value="${tempVehiculoFoto && !tempVehiculoFoto.startsWith('data:') ? tempVehiculoFoto : ''}" placeholder="O pegar URL externa de imagen (https://...)" oninput="handleVehiculoFotoURL(this.value)" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs" />
+                <p class="text-[11px] text-slate-400">Las fotos locales se optimizan automáticamente (máx. 800px JPEG) para ahorrar espacio.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Patente</label>
+              <input name="patente" value="${v.patente}" required placeholder="Ej: AB-CD-12" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
+              <select name="tipo" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                ${['Camión', 'Camioneta', 'Automóvil', 'Furgón', 'Semirremolque', 'Remolque', 'Carro'].map(t => `<option ${v.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Marca</label>
+              <input name="marca" value="${v.marca}" required placeholder="Ej: Volvo" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Modelo</label>
+              <input name="modelo" value="${v.modelo}" required placeholder="Ej: FH 500" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Año</label>
+              <input name="anio" value="${v.anio || ''}" placeholder="Ej: 2022" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Color</label>
+              <input name="color" value="${v.color || ''}" placeholder="Ej: Blanco" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
+              <select name="estado" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                ${['Operativo', 'En Taller', 'Espera de Repuestos', 'Inactivo'].map(e => `<option value="${e}" ${(v.estado || 'Operativo') === e ? 'selected' : ''}>${e}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Venc. Revisión Técnica</label>
+              <input type="date" name="revisionTecnica" value="${v.revisionTecnica || ''}" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cliente Propietario</label>
+              <select name="clienteId" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                ${db.clientes.map(c => `<option value="${c.id}" ${c.id === v.clienteId ? 'selected' : ''}>${c.nombreCorto} (${c.rut})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100 hover:bg-slate-200">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-900">Guardar Vehículo</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function updateVehiculoFotoPreview() {
+      const box = document.getElementById('vehiculo-foto-preview');
+      if (!box) return;
+      if (tempVehiculoFoto) {
+        box.innerHTML = `<img src="${tempVehiculoFoto}" alt="Vista previa" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = `<div class="text-center text-slate-400"><i class="fa-solid fa-car-side text-2xl mb-1"></i><p class="text-[11px] font-medium">Sin fotografía</p></div>`;
+      }
+    }
+
+    function handleVehiculoFotoFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxW) {
+            height = Math.round((height * maxW) / width);
+            width = maxW;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          tempVehiculoFoto = canvas.toDataURL('image/jpeg', 0.72);
+          const urlInput = document.getElementById('vehiculo-foto-url');
+          if (urlInput) urlInput.value = '';
+          updateVehiculoFotoPreview();
+          showToast('Fotografía optimizada y cargada.', 'info');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleVehiculoFotoURL(url) {
+      tempVehiculoFoto = url.trim();
+      updateVehiculoFotoPreview();
+    }
+
+    function clearVehiculoFoto() {
+      tempVehiculoFoto = '';
+      const urlInput = document.getElementById('vehiculo-foto-url');
+      if (urlInput) urlInput.value = '';
+      updateVehiculoFotoPreview();
+    }
+
+    function saveVehiculo(e, isEdit, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id,
+        ...Object.fromEntries(fd.entries()),
+        patente: fd.get('patente').toUpperCase(),
+        foto: tempVehiculoFoto || ''
+      };
+      if (isEdit) {
+        const idx = db.vehiculos.findIndex(x => x.id === id);
+        if (idx >= 0) db.vehiculos[idx] = data;
+      } else {
+        db.vehiculos.push(data);
+      }
+      saveData();
+      closeModal();
+      showToast(isEdit ? 'Vehículo actualizado correctamente.' : 'Vehículo agregado a la flota.');
+      renderCurrentView();
+    }
+
+    function openVehiculoFicha(id) {
+      const v = db.vehiculos.find(x => x.id === id);
+      if (!v) return;
+      const est = getVehiculoEstado(v);
+      const badgeCls = est === 'Operativo' ? 'bg-emerald-100 text-emerald-800' : est === 'En Taller' ? 'bg-amber-100 text-amber-800' : est === 'Espera de Repuestos' ? 'bg-orange-100 text-orange-800' : 'bg-slate-200 text-slate-700';
+      const otsVehiculo = db.ots.filter(o => o.patente === v.patente);
+      const alertaRev = isRevisionProximaOVencida(v.revisionTecnica);
+
+      openModal(`Ficha de Vehículo • ${v.patente}`, `
+        <div class="space-y-4">
+          <div class="w-full h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center relative">
+            ${v.foto ? `
+              <img src="${v.foto}" alt="${v.patente}" class="w-full h-full object-cover" />
+            ` : `
+              <div class="text-center text-slate-400">
+                <i class="fa-solid ${getVehiculoIcon(v.tipo)} text-5xl mb-2"></i>
+                <p class="text-xs font-semibold">Sin fotografía asignada</p>
+              </div>
+            `}
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-xl bg-slate-900/90 text-white font-mono text-sm font-extrabold">${v.patente}</span>
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls} shadow-sm">${est}</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+            <div><span class="text-slate-400 block">Tipo</span><strong class="text-slate-800">${v.tipo}</strong></div>
+            <div><span class="text-slate-400 block">Marca / Modelo</span><strong class="text-slate-800">${v.marca} ${v.modelo}</strong></div>
+            <div><span class="text-slate-400 block">Año / Color</span><strong class="text-slate-800">${v.anio || '-'} • ${v.color || '-'}</strong></div>
+            <div class="col-span-2 sm:col-span-2"><span class="text-slate-400 block">Cliente</span><strong class="text-slate-800">${getClienteName(v.clienteId)}</strong></div>
+            <div><span class="text-slate-400 block">Rev. Técnica</span><strong class="${alertaRev ? 'text-red-600' : 'text-slate-800'}">${v.revisionTecnica ? formatDateCL(v.revisionTecnica) : 'No registrada'}</strong></div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Historial de Órdenes de Trabajo (${otsVehiculo.length})</h4>
+            ${otsVehiculo.length === 0 ? `<p class="text-xs text-slate-400 italic p-3 bg-slate-50 rounded-xl">Sin OTs registradas para esta patente.</p>` : `
+              <div class="space-y-2 max-h-40 overflow-y-auto">
+                ${otsVehiculo.map(o => `
+                  <div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between text-xs bg-white">
+                    <div>
+                      <strong class="text-slate-900">${o.id}</strong> • ${o.motivo}
+                      <span class="text-slate-400 block">${formatDateCL(o.fechaInicio)}</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${o.estado === 'OT Abierta' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${o.estado} (${o.avance}%)</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+            <button onclick="openVehiculoModal('${v.id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800"><i class="fa-solid fa-pen mr-1"></i> Editar Vehículo</button>
+            <button onclick="closeModal(); navigate('ots'); openOTModal();" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-900"><i class="fa-solid fa-plus mr-1"></i> Crear OT Rápida</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openConductorModal() {
+      openModal('Nuevo Conductor', `
+        <form onsubmit="saveConductor(event)" class="space-y-3">
+          <input name="nombre" required placeholder="Nombre completo" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          <input name="rut" required placeholder="RUT (ej: 14.523.881-2)" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono" />
+          <select name="clienteId" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+            ${db.clientes.map(c => `<option value="${c.id}">${c.nombreCorto}</option>`).join('')}
+          </select>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-900">Guardar Conductor</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveConductor(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      if (!validateRUTFormat(fd.get('rut'))) {
+        showToast('Formato de RUT inválido.', 'error');
+        return;
+      }
+      db.conductores.push({ id: 'd' + Date.now(), ...Object.fromEntries(fd.entries()) });
+      saveData();
+      closeModal();
+      showToast('Conductor registrado.');
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 6. BODEGA E INVENTARIO (CATÁLOGO + MOVIMIENTOS)
+    // =========================================================================
+    function renderBodega(el) {
+      el.innerHTML = `
+        <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Bodega e Inventario</h2>
+            <p class="text-sm text-slate-500">Semáforo de stock mínimo, cálculo automático de precio venta (x1.5) y movimientos.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openItemModal()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Nuevo Ítem</button>
+            <button onclick="openMovimientoModal()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl"><i class="fa-solid fa-right-left mr-1"></i> Registrar Movimiento</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2 border-b border-slate-200 mb-4">
+          <button onclick="bodegaTab='items'; renderCurrentView()" class="px-4 py-2.5 text-sm font-semibold border-b-2 ${bodegaTab === 'items' ? 'border-amber-500 text-slate-900' : 'border-transparent text-slate-500'}">Catálogo de Repuestos</button>
+          <button onclick="bodegaTab='movimientos'; renderCurrentView()" class="px-4 py-2.5 text-sm font-semibold border-b-2 ${bodegaTab === 'movimientos' ? 'border-amber-500 text-slate-900' : 'border-transparent text-slate-500'}">Movimientos (Ingresos/Salidas)</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          ${bodegaTab === 'items' ? `
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
+                <tr><th class="px-4 py-3">Código</th><th class="px-4 py-3">Nombre</th><th class="px-4 py-3">Categoría</th><th class="px-4 py-3">Costo</th><th class="px-4 py-3">Venta (x1.5)</th><th class="px-4 py-3">Stock</th><th class="px-4 py-3">Estado</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.items.map(i => {
+                  const status = i.stockActual < i.stockMin ? { label: 'Bajo', cls: 'bg-red-100 text-red-700', dot: 'bg-red-500' } : i.stockActual === i.stockMin ? { label: 'Crítico', cls: 'bg-amber-100 text-amber-800', dot: 'bg-amber-500' } : { label: 'Óptimo', cls: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500' };
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-4 py-3 font-mono text-xs font-bold">${i.codigo}</td>
+                      <td class="px-4 py-3 font-semibold text-slate-900">${i.nombre}</td>
+                      <td class="px-4 py-3 text-slate-600">${i.categoria}</td>
+                      <td class="px-4 py-3 text-slate-600">${formatCLP(i.costo)}</td>
+                      <td class="px-4 py-3 font-bold text-slate-900">${formatCLP(i.venta)}</td>
+                      <td class="px-4 py-3 font-bold">${i.stockActual} <span class="text-xs text-slate-400 font-normal">(mín ${i.stockMin})</span></td>
+                      <td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${status.cls}"><span class="w-2 h-2 rounded-full ${status.dot}"></span>${status.label}</span></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          ` : `
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
+                <tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Tipo</th><th class="px-4 py-3">Repuesto</th><th class="px-4 py-3">Cant.</th><th class="px-4 py-3">OT</th><th class="px-4 py-3">Técnico</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.movimientos.map(m => {
+                  const item = getItem(m.itemId);
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-4 py-3 text-xs">${formatDateCL(m.fecha)}</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${m.tipo === 'Ingreso' ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-100 text-orange-800'}">${m.tipo}</span></td>
+                      <td class="px-4 py-3 font-semibold">${item ? item.nombre : 'Eliminado'}</td>
+                      <td class="px-4 py-3 font-bold">${m.cantidad}</td>
+                      <td class="px-4 py-3 font-mono text-xs">${m.otId || '-'}</td>
+                      <td class="px-4 py-3 text-slate-600">${m.tecnico}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          `}
+        </div>
+      `;
+    }
+
+    function openItemModal() {
+      openModal('Nuevo Repuesto / Ítem', `
+        <form onsubmit="saveItem(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input name="codigo" required placeholder="Código (ej: FLT-009)" class="px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono" />
+            <input name="categoria" required placeholder="Categoría" class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <input name="nombre" required placeholder="Nombre del repuesto" class="px-3 py-2 border border-slate-200 rounded-xl text-sm sm:col-span-2" />
+            <input name="proveedor" placeholder="Proveedor" class="px-3 py-2 border border-slate-200 rounded-xl text-sm sm:col-span-2" />
+            <div>
+              <label class="text-xs text-slate-500">Precio Costo ($)</label>
+              <input id="item-costo" name="costo" type="number" required oninput="document.getElementById('item-venta').value = Math.round(this.value * 1.5)" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500">Precio Venta (auto x1.5)</label>
+              <input id="item-venta" name="venta" type="number" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500">Stock Mínimo</label>
+              <input name="stockMin" type="number" required value="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500">Stock Actual</label>
+              <input name="stockActual" type="number" required value="10" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-900">Guardar Ítem</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveItem(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      db.items.push({
+        id: 'i' + Date.now(),
+        codigo: fd.get('codigo'),
+        nombre: fd.get('nombre'),
+        categoria: fd.get('categoria'),
+        proveedor: fd.get('proveedor'),
+        costo: Number(fd.get('costo')),
+        venta: Number(fd.get('venta')),
+        stockMin: Number(fd.get('stockMin')),
+        stockActual: Number(fd.get('stockActual'))
+      });
+      saveData();
+      closeModal();
+      showToast('Repuesto agregado al catálogo.');
+      renderCurrentView();
+    }
+
+    function openMovimientoModal() {
+      openModal('Registrar Movimiento de Inventario', `
+        <form onsubmit="saveMovimiento(event)" class="space-y-3">
+          <select name="itemId" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+            ${db.items.map(i => `<option value="${i.id}">${i.codigo} - ${i.nombre} (Stock: ${i.stockActual})</option>`).join('')}
+          </select>
+          <div class="grid grid-cols-2 gap-3">
+            <select name="tipo" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option value="Salida">Salida (Descontar)</option>
+              <option value="Ingreso">Ingreso (Sumar)</option>
+            </select>
+            <input name="cantidad" type="number" min="1" value="1" required class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          </div>
+          <select name="otId" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+            <option value="">Sin OT vinculada</option>
+            ${db.ots.map(o => `<option value="${o.id}">${o.id} - ${o.patente}</option>`).join('')}
+          </select>
+          <input name="tecnico" required placeholder="Técnico responsable" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-900">Registrar</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveMovimiento(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const itemId = fd.get('itemId');
+      const tipo = fd.get('tipo');
+      const cantidad = Number(fd.get('cantidad'));
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      if (tipo === 'Salida') {
+        if (item.stockActual < cantidad) {
+          showToast('Stock insuficiente para realizar la salida.', 'error');
+          return;
+        }
+        item.stockActual -= cantidad;
+      } else {
+        item.stockActual += cantidad;
+      }
+
+      db.movimientos.unshift({
+        id: 'm' + Date.now(),
+        itemId, tipo, cantidad,
+        otId: fd.get('otId'),
+        tecnico: fd.get('tecnico'),
+        fecha: todayISO()
+      });
+      saveData();
+      closeModal();
+      showToast(`Movimiento de ${tipo} registrado. Stock actualizado.`);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 7. PRESUPUESTOS
+    // =========================================================================
+    function renderPresupuestos(el) {
+      el.innerHTML = `
+        <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Presupuestos</h2>
+            <p class="text-sm text-slate-500">Correlativo automático (${nextPresupuestoId()}...) e integración de origen LAUDUS / WORD.</p>
+          </div>
+          <button onclick="openPresupuestoModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Nuevo Presupuesto</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
+              <tr><th class="px-4 py-3">N° Presupuesto</th><th class="px-4 py-3">Cliente</th><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Origen</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3">Notas</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${db.presupuestos.map(p => `
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-extrabold text-slate-900">${p.id}</td>
+                  <td class="px-4 py-3 font-medium">${getClienteName(p.clienteId)}</td>
+                  <td class="px-4 py-3 text-xs">${formatDateCL(p.fecha)}</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">${p.origen}</span></td>
+                  <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${p.estado === 'Aprobado' ? 'bg-emerald-100 text-emerald-800' : p.estado === 'Rechazado' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-800'}">${p.estado}</span></td>
+                  <td class="px-4 py-3 text-slate-600 text-xs">${p.notas}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openPresupuestoModal() {
+      const id = nextPresupuestoId();
+      openModal(`Nuevo Presupuesto (${id})`, `
+        <form onsubmit="savePresupuesto(event, '${id}')" class="space-y-3">
+          <select name="clienteId" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+            ${db.clientes.map(c => `<option value="${c.id}">${c.nombreCorto}</option>`).join('')}
+          </select>
+          <div class="grid grid-cols-3 gap-3">
+            <input type="date" name="fecha" value="${todayISO()}" required class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <select name="estado" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option>Pendiente</option><option>Aprobado</option><option>Rechazado</option>
+            </select>
+            <select name="origen" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option>LAUDUS</option><option>WORD</option>
+            </select>
+          </div>
+          <textarea name="notas" rows="3" placeholder="Notas y alcance del presupuesto..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm"></textarea>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-900">Guardar</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function savePresupuesto(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      db.presupuestos.unshift({ id, ...Object.fromEntries(fd.entries()) });
+      saveData();
+      closeModal();
+      showToast(`Presupuesto ${id} creado.`);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 8. REGISTRO DE COMPRAS
+    // =========================================================================
+    function renderCompras(el) {
+      const total = db.compras.reduce((s, c) => s + Number(c.monto), 0);
+      el.innerHTML = `
+        <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Registro de Compras</h2>
+            <p class="text-sm text-slate-500">Total acumulado: <strong class="text-slate-900">${formatCLP(total)}</strong></p>
+          </div>
+          <button onclick="openCompraModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Registrar Compra</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
+              <tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Doc / Folio</th><th class="px-4 py-3">Proveedor</th><th class="px-4 py-3">OT</th><th class="px-4 py-3">Centro Costo</th><th class="px-4 py-3">Monto</th><th class="px-4 py-3">Estatus / Pago</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${db.compras.map(c => `
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 text-xs">${formatDateCL(c.fecha)}</td>
+                  <td class="px-4 py-3"><span class="font-semibold text-xs">${c.tipoDoc}</span><br><span class="font-mono text-xs text-slate-500">#${c.folio}</span></td>
+                  <td class="px-4 py-3 font-medium">${c.proveedor}</td>
+                  <td class="px-4 py-3 font-mono text-xs">${c.otId || '-'}</td>
+                  <td class="px-4 py-3 text-xs">${c.centroCosto}</td>
+                  <td class="px-4 py-3 font-bold text-slate-900">${formatCLP(c.monto)}</td>
+                  <td class="px-4 py-3">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${c.estatus === 'Cancelado' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${c.estatus}</span>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${c.formaPago} • ${c.banco}</div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openCompraModal() {
+      openModal('Registrar Compra / Documento Tributario', `
+        <form onsubmit="saveCompra(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="date" name="fecha" value="${todayISO()}" required class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <select name="tipoDoc" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option>33 - F.E</option><option>34 - F.NA</option><option>61 - N.C</option>
+            </select>
+            <input name="folio" required placeholder="Folio" class="px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono" />
+            <input name="proveedor" required placeholder="Proveedor" class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <select name="otId" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option value="">Sin OT</option>
+              ${db.ots.map(o => `<option value="${o.id}">${o.id}</option>`).join('')}
+            </select>
+            <select name="centroCosto" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option>Taller</option><option>Mercadería</option><option>Gastos</option><option>Combustible</option><option>Directo</option>
+            </select>
+            <input name="monto" type="number" required placeholder="Monto ($ CLP)" class="px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold" />
+            <select name="estatus" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option>Cancelado</option><option>No cancelado</option>
+            </select>
+            <input name="formaPago" placeholder="Forma de pago (ej: Transferencia)" class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+            <select name="banco" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              <option>Santander</option><option>Scotiabank</option><option>BancoEstado</option><option>Efectivo</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-900">Guardar Compra</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCompra(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      db.compras.unshift({ id: 'cmp' + Date.now(), ...Object.fromEntries(fd.entries()), monto: Number(fd.get('monto')) });
+      saveData();
+      closeModal();
+      showToast('Documento de compra registrado.');
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 9. GARANTÍAS
+    // =========================================================================
+    function renderGarantias(el) {
+      el.innerHTML = `
+        <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Garantías</h2>
+            <p class="text-sm text-slate-500">Seguimiento de incidentes, diagnósticos y resoluciones post-entrega.</p>
+          </div>
+          <button onclick="openGarantiaModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Registrar Garantía</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${db.garantias.map(g => `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-extrabold text-slate-900">${g.id} • <span class="font-mono text-amber-600">${g.patente}</span></span>
+                <span class="text-xs text-slate-500">${formatDateCL(g.fechaIncidente)}</span>
+              </div>
+              <p class="text-xs text-slate-600 mb-2"><strong>Cliente:</strong> ${getClienteName(g.clienteId)} | <strong>OT:</strong> ${g.otId}</p>
+              <p class="text-sm font-bold text-slate-800">${g.motivo}</p>
+              <p class="text-xs text-slate-600 mt-1"><strong>Problema:</strong> ${g.problema}</p>
+              <p class="text-xs text-slate-600 mt-1"><strong>Descripción:</strong> ${g.descripcion}</p>
+              <div class="mt-3 p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+                <strong>Resolución:</strong> ${g.resolucion}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openGarantiaModal() {
+      const id = `GAR-${String(db.garantias.length + 1).padStart(3, '0')}`;
+      openModal(`Registrar Garantía (${id})`, `
+        <form onsubmit="saveGarantia(event, '${id}')" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select name="clienteId" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              ${db.clientes.map(c => `<option value="${c.id}">${c.nombreCorto}</option>`).join('')}
+            </select>
+            <select name="patente" class="px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono">
+              ${db.vehiculos.map(v => `<option value="${v.patente}">${v.patente}</option>`).join('')}
+            </select>
+            <select name="otId" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+              ${db.ots.map(o => `<option value="${o.id}">${o.id}</option>`).join('')}
+            </select>
+            <input type="date" name="fechaIncidente" value="${todayISO()}" required class="px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          </div>
+          <input name="motivo" required placeholder="Motivo de la garantía" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          <input name="problema" required placeholder="Problema reportado" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+          <textarea name="descripcion" rows="2" placeholder="Descripción técnica..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm"></textarea>
+          <textarea name="resolucion" rows="2" placeholder="Resolución aplicada..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm"></textarea>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-900">Guardar Garantía</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveGarantia(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      db.garantias.unshift({ id, ...Object.fromEntries(fd.entries()) });
+      saveData();
+      closeModal();
+      showToast(`Garantía ${id} registrada.`);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 10. CONFIGURACIÓN (PERSONALIZACIÓN MARCA BLANCA + EXPORTAR/IMPORTAR)
+    // =========================================================================
+    function renderConfiguracion(el) {
+      const cfg = db.config || { nombreTaller: 'Sistema de Taller', subtitulo: 'Administración General', rut: '', direccion: '', telefono: '', correo: '' };
+      el.innerHTML = `
+        <div class="mb-5">
+          <h2 class="text-2xl font-extrabold text-slate-900">Configuración del Taller</h2>
+          <p class="text-sm text-slate-500">Personaliza el nombre, datos legales y respaldos de tu sistema para usarlo o compartirlo.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <form onsubmit="saveConfig(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-sliders text-amber-500"></i> Identidad del Taller</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Taller</label>
+                <input name="nombreTaller" value="${cfg.nombreTaller || ''}" required placeholder="Ej: Taller Mecánico Central" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Subtítulo / Rubro</label>
+                <input name="subtitulo" value="${cfg.subtitulo || ''}" placeholder="Ej: Servicio Automotriz y Maquinaria" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">RUT Empresa</label>
+                <input name="rut" value="${cfg.rut || ''}" placeholder="76.XXX.XXX-X" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono</label>
+                <input name="telefono" value="${cfg.telefono || ''}" placeholder="+56 9 XXXX XXXX" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección</label>
+                <input name="direccion" value="${cfg.direccion || ''}" placeholder="Dirección del taller" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Correo Electrónico</label>
+                <input type="email" name="correo" value="${cfg.correo || ''}" placeholder="contacto@tutaller.cl" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl shadow-sm">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Configuración
+              </button>
+            </div>
+          </form>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-database text-amber-500"></i> Respaldo y Datos</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Exporta toda tu información en un archivo JSON para respaldar o compartir, o restaura los datos de ejemplo.</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button onclick="exportDataJSON()" class="flex-1 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2">
+                <i class="fa-solid fa-download"></i> Exportar JSON
+              </button>
+              <label class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-upload"></i> Importar JSON
+                <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+              </label>
+            </div>
+            <div class="pt-4 border-t border-slate-100">
+              <button onclick="confirmResetData()" class="w-full py-2.5 px-4 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-semibold text-sm rounded-xl flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rotate-left"></i> Restaurar datos de ejemplo
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveConfig(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const rut = fd.get('rut').trim();
+      if (rut && !validateRUTFormat(rut)) {
+        showToast('Formato de RUT inválido. Ej: 76.452.190-3', 'error');
+        return;
+      }
+      db.config = {
+        nombreTaller: fd.get('nombreTaller').trim() || 'Sistema de Taller',
+        subtitulo: fd.get('subtitulo').trim() || 'Administración General',
+        rut,
+        telefono: fd.get('telefono').trim(),
+        direccion: fd.get('direccion').trim(),
+        correo: fd.get('correo').trim()
+      };
+      saveData();
+      applyBranding();
+      showToast('Configuración del taller actualizada.');
+      renderCurrentView();
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo-taller-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado.');
+    }
+
+    function importDataJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
+          db = parsed;
+          if (!db.config) db.config = getSeedData().config;
+          saveData();
+          applyBranding();
+          showToast('Datos importados correctamente.');
+          renderCurrentView();
+        } catch (err) {
+          showToast('Error al importar el archivo JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN, UI GLOBAL, MODAL, TOAST Y DASHBOARD PRINCIPAL
+    // =========================================================================
+    function toggleSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (!sb || !bd) return;
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function navigate(view) {
+      currentView = view;
+      document.querySelectorAll('#sidebar-nav .nav-btn').forEach(btn => {
+        const isActive = btn.dataset.view === view;
+        btn.classList.toggle('bg-amber-500', isActive);
+        btn.classList.toggle('text-slate-900', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('shadow-md', isActive);
+        btn.classList.toggle('text-slate-300', !isActive);
+        btn.classList.toggle('hover:bg-slate-800', !isActive);
+        btn.classList.toggle('hover:text-white', !isActive);
+      });
+      toggleSidebar(false);
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      const el = document.getElementById('app-content');
+      if (!el) return;
+      switch (currentView) {
+        case 'dashboard': renderDashboard(el); break;
+        case 'ots': renderOTs(el); break;
+        case 'entregas': renderEntregas(el); break;
+        case 'checklist': renderChecklist(el); break;
+        case 'clientes': renderClientesFlota(el); break;
+        case 'bodega': renderBodega(el); break;
+        case 'presupuestos': renderPresupuestos(el); break;
+        case 'compras': renderCompras(el); break;
+        case 'garantias': renderGarantias(el); break;
+        case 'configuracion': renderConfiguracion(el); break;
+        default: renderDashboard(el);
+      }
+    }
+
+    function renderDashboard(el) {
+      const openOTs = db.ots.filter(o => o.estado === 'OT Abierta').length;
+      const closedOTs = db.ots.filter(o => o.estado === 'OT Cerrada').length;
+      const lowStock = db.items.filter(i => i.stockActual <= i.stockMin).length;
+      const totalCompras = db.compras.reduce((s, c) => s + Number(c.monto), 0);
+      const pendingPres = db.presupuestos.filter(p => p.estado === 'Pendiente').length;
+      const vehiculosEnTaller = db.vehiculos.filter(v => getVehiculoEstado(v) === 'En Taller').length;
+
+      el.innerHTML = `
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Panel de Control</h2>
+            <p class="text-sm text-slate-500">Resumen operativo de <strong>${db.config?.nombreTaller || 'Sistema de Taller'}</strong> • Rol activo: <span class="font-semibold text-amber-600">${currentRole}</span></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="navigate('ots'); openOTModal();" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm rounded-xl shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Nueva OT
+            </button>
+            <button onclick="clientTab='vehiculos'; navigate('clientes');" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-truck"></i> Ver Flota (${db.vehiculos.length})
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div onclick="otFilter='OT Abierta'; navigate('ots')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">OT Abiertas</span>
+              <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-wrench"></i></span>
+            </div>
+            <p class="text-3xl font-extrabold text-slate-900 mt-2">${openOTs}</p>
+            <p class="text-xs text-slate-500 mt-1">${closedOTs} cerradas en total</p>
+          </div>
+
+          <div onclick="clientTab='vehiculos'; navigate('clientes')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Vehículos en Taller</span>
+              <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-truck-front"></i></span>
+            </div>
+            <p class="text-3xl font-extrabold text-slate-900 mt-2">${vehiculosEnTaller}</p>
+            <p class="text-xs text-slate-500 mt-1">de ${db.vehiculos.length} registrados</p>
+          </div>
+
+          <div onclick="navigate('bodega')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Alertas de Stock</span>
+              <span class="w-9 h-9 rounded-xl ${lowStock > 0 ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'} flex items-center justify-center"><i class="fa-solid fa-boxes-stacked"></i></span>
+            </div>
+            <p class="text-3xl font-extrabold ${lowStock > 0 ? 'text-red-600' : 'text-slate-900'} mt-2">${lowStock}</p>
+            <p class="text-xs text-slate-500 mt-1">ítems en nivel bajo/crítico</p>
+          </div>
+
+          <div onclick="navigate('compras')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Compras Acumuladas</span>
+              <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+            </div>
+            <p class="text-2xl font-extrabold text-slate-900 mt-2">${formatCLP(totalCompras)}</p>
+            <p class="text-xs text-slate-500 mt-1">${pendingPres} presupuesto(s) pendiente(s)</p>
+          </div>
+        </div>
+
+        <!-- Resumen reciente -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-900">Órdenes de Trabajo Recientes</h3>
+              <button onclick="navigate('ots')" class="text-xs font-semibold text-amber-600 hover:underline">Ver todas</button>
+            </div>
+            <div class="space-y-2">
+              ${db.ots.slice(0, 4).map(o => `
+                <div onclick="openOTModal('${o.id}')" class="p-3 rounded-xl border border-slate-100 hover:bg-slate-50 flex items-center justify-between cursor-pointer transition-colors">
+                  <div>
+                    <p class="text-sm font-bold text-slate-900">${o.id} • <span class="font-mono text-amber-600">${o.patente}</span></p>
+                    <p class="text-xs text-slate-500">${getClienteName(o.clienteId)} — ${o.motivo}</p>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${o.estado === 'OT Abierta' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${o.estado} (${o.avance}%)</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-900">Repuestos en Stock Bajo / Crítico</h3>
+              <button onclick="navigate('bodega')" class="text-xs font-semibold text-amber-600 hover:underline">Ir a Bodega</button>
+            </div>
+            <div class="space-y-2">
+              ${db.items.filter(i => i.stockActual <= i.stockMin).length === 0
+                ? `<p class="text-xs text-slate-400 p-3 bg-slate-50 rounded-xl">Todo el inventario se encuentra en nivel óptimo.</p>`
+                : db.items.filter(i => i.stockActual <= i.stockMin).map(i => `
+                  <div class="p-3 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+                    <div>
+                      <p class="font-bold text-slate-900">${i.nombre}</p>
+                      <p class="text-slate-400 font-mono">${i.codigo} • Mínimo: ${i.stockMin}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full font-bold ${i.stockActual < i.stockMin ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}">Stock: ${i.stockActual}</span>
+                  </div>
+                `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openModal(title, html, sizeClass = 'max-w-2xl') {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      const titleEl = document.getElementById('modal-title');
+      const bodyEl = document.getElementById('modal-body');
+      if (!overlay || !box || !titleEl || !bodyEl) return;
+      box.className = `bg-white rounded-2xl shadow-2xl border border-slate-200 w-full ${sizeClass} max-h-[90vh] flex flex-col overflow-hidden`;
+      titleEl.textContent = title;
+      bodyEl.innerHTML = html;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-red-600 text-white border-red-400',
+        info: 'bg-slate-800 text-white border-amber-400'
+      };
+      const icon = type === 'error' ? 'fa-circle-exclamation' : type === 'info' ? 'fa-circle-info' : 'fa-circle-check';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs font-semibold transition-all duration-300 ${colors[type] || colors.success}`;
+      el.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function confirmResetData() {
+      openModal('Restaurar Datos de Ejemplo', `
+        <div class="space-y-4">
+          <p class="text-sm text-slate-600">¿Deseas restaurar todos los datos de ejemplo? Se reemplazarán los registros actuales guardados en este navegador.</p>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100 hover:bg-slate-200 font-medium">Cancelar</button>
+            <button onclick="resetData()" class="px-4 py-2 rounded-xl text-sm bg-red-600 hover:bg-red-700 text-white font-bold">Sí, restaurar</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function changeRole(role) {
+      currentRole = role;
+      showToast(`Rol activo cambiado a: ${role}`, 'info');
+      if (currentView === 'dashboard') renderCurrentView();
+    }
+
+    function handleGlobalSearch(val) {
+      globalQuery = (val || '').trim().toLowerCase();
+      renderCurrentView();
+    }
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('header-date').textContent = new Date().toLocaleDateString('es-CL', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+      });
+      applyBranding();
+      navigate('dashboard');
+    });
+  </script>
+</body>
+</html>
