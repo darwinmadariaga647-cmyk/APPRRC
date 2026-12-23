@@ -1,6 +1,6 @@
 {
-  "name": "Mi App",
-  "short_name": "Mi App",
+  "name": "Control Flota",
+  "short_name": "Control Flota",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
